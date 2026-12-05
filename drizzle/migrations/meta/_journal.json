@@ -64,6 +64,13 @@
       "when": 1792257076611,
       "tag": "0008_first_order_shipping_promotion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795858056512,
+      "tag": "0009_reject_empty_niberdealz_carts",
+      "breakpoints": true
     }
   ]
 }
