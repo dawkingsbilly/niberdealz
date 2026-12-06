@@ -74,7 +74,7 @@ const ActivateInput = z.object({
 /** Owner: schedule (or activate immediately) a theme. */
 export const activateTheme = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ActivateInput.parse(d))
+  .validator((d: unknown) => ActivateInput.parse(d))
   .handler(async ({ data, context }) => {
     if (!THEMES_BY_KEY[data.theme_key]) {
       throw new Error(`Unknown theme: ${data.theme_key}`);
@@ -111,7 +111,7 @@ const DeleteInput = z.object({ id: z.string().uuid() });
 /** Owner: delete a scheduled theme (past or future). Ends the theme early if active. */
 export const deleteScheduledTheme = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => DeleteInput.parse(d))
+  .validator((d: unknown) => DeleteInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: isOwner, error: roleErr } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
