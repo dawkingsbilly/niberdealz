@@ -71,7 +71,7 @@ async function audit(
 /** CEO only: catalogue changes are financial and brand authority. */
 export const saveProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => productInput.parse(d))
+  .validator((d: unknown) => productInput.parse(d))
   .handler(async ({ data, context }) => {
     const { db } = await authorize(context, "ceo");
     const sellingPrice = sellingPriceFromSupplierCost(data.supplier_original_price_zar);
@@ -156,7 +156,7 @@ const supplierConnectionInput = z.object({
 /** CEO only: records a supplier the owner has manually connected. Credentials are never accepted here. */
 export const saveSupplierConnection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => supplierConnectionInput.parse(d))
+  .validator((d: unknown) => supplierConnectionInput.parse(d))
   .handler(async ({ data, context }) => {
     const { db } = await authorize(context, "ceo");
     const values = {
@@ -241,7 +241,7 @@ const supplierImportInput = z.object({
  */
 export const stageSupplierImport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => supplierImportInput.parse(d))
+  .validator((d: unknown) => supplierImportInput.parse(d))
   .handler(async ({ data, context }) => {
     const { db } = await authorize(context, "ceo");
     const { data: connection } = await db
@@ -382,7 +382,7 @@ export const listCatalogueOperations = createServerFn({ method: "POST" })
 
 export const reviewImportedProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ id: z.string().uuid(), action: z.enum(["approve", "reject"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -504,7 +504,7 @@ export const reviewImportedProduct = createServerFn({ method: "POST" })
 
 export const deleteProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { db } = await authorize(context, "ceo");
     const { data: product } = await db
@@ -522,7 +522,7 @@ export const deleteProduct = createServerFn({ method: "POST" })
 /** CEO only. Order-request status changes remain manual while payment collection is disabled. */
 export const updateOrderFulfillment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -562,7 +562,7 @@ export const updateOrderFulfillment = createServerFn({ method: "POST" })
 
 export const updateManualFulfilment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -621,7 +621,7 @@ export const listFulfilmentQueue = createServerFn({ method: "POST" })
 
 export const saveCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         id: z.string().uuid().optional(),
@@ -659,7 +659,7 @@ export const saveCategory = createServerFn({ method: "POST" })
 
 export const manageAdministrator = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         user_id: z.string().uuid(),
@@ -694,7 +694,7 @@ export const manageAdministrator = createServerFn({ method: "POST" })
 
 export const grantAdministratorByEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ email: z.string().trim().email() }).parse(d))
+  .validator((d: unknown) => z.object({ email: z.string().trim().email() }).parse(d))
   .handler(async ({ data, context }) => {
     const { db } = await authorize(context, "ceo");
     const { data: users, error: lookupError } = await db.auth.admin.listUsers({
@@ -747,7 +747,7 @@ const contactRequestInput = z.object({
   preferred_contact: z.enum(["email", "whatsapp", "call"]),
 });
 export const createContactRequest = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => contactRequestInput.parse(d))
+  .validator((d: unknown) => contactRequestInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await (supabaseAdmin as any).from("contact_requests").insert(data);
@@ -770,7 +770,7 @@ export const listContactRequests = createServerFn({ method: "POST" })
 
 export const createNiberDealzOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         items: z
