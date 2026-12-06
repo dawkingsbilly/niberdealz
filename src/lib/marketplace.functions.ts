@@ -22,7 +22,7 @@ const VendorInput = z.object({
 
 export const submitVendorRegistration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => VendorInput.parse(d))
+  .validator((d: unknown) => VendorInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId, claims } = context;
     const email = (claims.email as string | undefined) ?? "";
@@ -70,7 +70,7 @@ const VendorProfileInput = z.object({
 });
 export const updateVendorProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => VendorProfileInput.parse(d))
+  .validator((d: unknown) => VendorProfileInput.parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("vendors")
       .update({
@@ -105,7 +105,7 @@ const VerificationInput = z.object({
 
 export const submitVerificationRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => VerificationInput.parse(d))
+  .validator((d: unknown) => VerificationInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: vendor } = await context.supabase
       .from("vendors").select("id, status").eq("id", context.userId).maybeSingle();
@@ -163,7 +163,7 @@ const VerificationDecisionInput = z.object({
 
 export const setVerificationStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => VerificationDecisionInput.parse(d))
+  .validator((d: unknown) => VerificationDecisionInput.parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -222,7 +222,7 @@ const ProductInput = z.object({
 
 export const submitProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ProductInput.parse(d))
+  .validator((d: unknown) => ProductInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: vendor } = await supabase
@@ -271,7 +271,7 @@ const ProductUpdateInput = z.object({
 
 export const updateProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ProductUpdateInput.parse(d))
+  .validator((d: unknown) => ProductUpdateInput.parse(d))
   .handler(async ({ data, context }) => {
     const cover = data.images[0] ?? null;
     const { error } = await context.supabase.from("products")
@@ -290,7 +290,7 @@ export const updateProduct = createServerFn({ method: "POST" })
 
 export const setProductSold = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ product_id: z.string().uuid(), is_sold: z.boolean() }).parse(d))
+  .validator((d: unknown) => z.object({ product_id: z.string().uuid(), is_sold: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("products")
       .update({ is_sold: data.is_sold })
@@ -302,7 +302,7 @@ export const setProductSold = createServerFn({ method: "POST" })
 
 export const adminDeleteProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ product_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ product_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -316,7 +316,7 @@ export const adminDeleteProduct = createServerFn({ method: "POST" })
 
 export const ownerDeleteVendor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ vendor_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ vendor_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isOwner } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "owner" });
     if (!isOwner) throw new Error("Only the owner can delete stores.");
@@ -334,7 +334,7 @@ const VendorStatusInput = z.object({
 });
 export const setVendorStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => VendorStatusInput.parse(d))
+  .validator((d: unknown) => VendorStatusInput.parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -371,7 +371,7 @@ export const ownerListUsers = createServerFn({ method: "POST" })
 const PromoteInput = z.object({ email: z.string().email(), role: z.enum(["admin", "owner"]).default("admin") });
 export const promoteToRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => PromoteInput.parse(d))
+  .validator((d: unknown) => PromoteInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const bootstrapOwnerEmail = (process.env.OWNER_BOOTSTRAP_EMAIL ?? "sibandaniberyot99@gmail.com").toLowerCase();
@@ -421,7 +421,7 @@ const ReviewInput = z.object({
 });
 export const submitReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ReviewInput.parse(d))
+  .validator((d: unknown) => ReviewInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: prod, error: pErr } = await context.supabase
       .from("products").select("vendor_id").eq("id", data.product_id).maybeSingle();
@@ -446,7 +446,7 @@ const StoreReviewInput = z.object({
 });
 export const submitStoreReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => StoreReviewInput.parse(d))
+  .validator((d: unknown) => StoreReviewInput.parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await (context.supabase.from("store_reviews") as any).upsert({
       vendor_id: data.vendor_id,
@@ -467,7 +467,7 @@ const ReportInput = z.object({
 });
 export const submitReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ReportInput.parse(d))
+  .validator((d: unknown) => ReportInput.parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await (context.supabase.from("reports") as any).insert({
       reporter_id: context.userId,
@@ -486,7 +486,7 @@ const ReportStatusInput = z.object({
 });
 export const setReportStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ReportStatusInput.parse(d))
+  .validator((d: unknown) => ReportStatusInput.parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -506,7 +506,7 @@ const WarningInput = z.object({
 });
 export const sendVendorWarning = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => WarningInput.parse(d))
+  .validator((d: unknown) => WarningInput.parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -525,7 +525,7 @@ export const sendVendorWarning = createServerFn({ method: "POST" })
 
 export const acknowledgeWarning = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ warning_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ warning_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await (context.supabase.from("vendor_warnings") as any)
       .update({ acknowledged_at: new Date().toISOString() })
@@ -538,7 +538,7 @@ export const acknowledgeWarning = createServerFn({ method: "POST" })
 // Owner: full store detail
 export const ownerStoreDetail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ vendor_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ vendor_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -576,7 +576,7 @@ const CampaignInput = z.object({
 });
 export const createSaleCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => CampaignInput.parse(d))
+  .validator((d: unknown) => CampaignInput.parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -601,7 +601,7 @@ export const createSaleCampaign = createServerFn({ method: "POST" })
 
 export const deleteSaleCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ campaign_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ campaign_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -615,7 +615,7 @@ export const deleteSaleCampaign = createServerFn({ method: "POST" })
 
 export const respondToCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     campaign_id: z.string().uuid(),
     status: z.enum(["joined", "declined"]),
   }).parse(d))
@@ -636,7 +636,7 @@ const ProfileInput = z.object({
 });
 export const updateMyProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ProfileInput.parse(d))
+  .validator((d: unknown) => ProfileInput.parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await (context.supabase.from("profiles") as any).upsert({
       id: context.userId,
@@ -656,7 +656,7 @@ const BroadcastInput = z.object({
 });
 export const createBroadcast = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => BroadcastInput.parse(d))
+  .validator((d: unknown) => BroadcastInput.parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -722,7 +722,7 @@ const PromoPaymentInput = z.object({
 
 export const submitPromotionPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => PromoPaymentInput.parse(d))
+  .validator((d: unknown) => PromoPaymentInput.parse(d))
   .handler(async ({ data, context }) => {
     const { planPrice } = await import("@/lib/promotions");
     const { data: vendor } = await context.supabase
@@ -777,7 +777,7 @@ const PaymentStatusInput = z.object({
 
 export const setPromotionPaymentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => PaymentStatusInput.parse(d))
+  .validator((d: unknown) => PaymentStatusInput.parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
@@ -814,7 +814,7 @@ export const setPromotionPaymentStatus = createServerFn({ method: "POST" })
 // ====== Vendor analytics ======
 export const vendorAnalytics = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ days: z.number().int().min(7).max(90).default(14) }).parse(d))
+  .validator((d: unknown) => z.object({ days: z.number().int().min(7).max(90).default(14) }).parse(d))
   .handler(async ({ data, context }) => {
     const since = new Date(Date.now() - data.days * 24 * 60 * 60 * 1000).toISOString();
     const { data: events, error } = await context.supabase

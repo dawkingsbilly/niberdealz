@@ -62,7 +62,7 @@ export const getMyAffiliate = createServerFn({ method: "POST" })
 /** Attribute a brand new member to the affiliate whose link or coupon they used. */
 export const attachReferral = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { code: string; source: "link" | "coupon" }) =>
+  .validator((d: { code: string; source: "link" | "coupon" }) =>
     z.object({ code: z.string().trim().min(3).max(20), source: z.enum(["link", "coupon"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -96,7 +96,7 @@ export const attachReferral = createServerFn({ method: "POST" })
 /** Request a cash withdrawal against available points. */
 export const requestAffiliatePayout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { points: number; method: string; details: string }) =>
+  .validator((d: { points: number; method: string; details: string }) =>
     z.object({
       points: z.number().int().min(MIN_POINTS_TO_WITHDRAW),
       method: z.string().trim().min(2).max(60),
@@ -154,7 +154,7 @@ export const staffListPayouts = createServerFn({ method: "POST" })
 /** CEO / admin: approve or reject a payout. */
 export const setPayoutStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { payout_id: string; status: "paid" | "rejected" }) =>
+  .validator((d: { payout_id: string; status: "paid" | "rejected" }) =>
     z.object({ payout_id: z.string().uuid(), status: z.enum(["paid", "rejected"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
