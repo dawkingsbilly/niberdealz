@@ -43,7 +43,7 @@ function readAiReply(payload: unknown) {
  */
 export const suggestProductCopy = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => productCopyInput.parse(data))
+  .validator((data: unknown) => productCopyInput.parse(data))
   .handler(async ({ data, context }) => {
     await requireOwner(context.userId);
 
